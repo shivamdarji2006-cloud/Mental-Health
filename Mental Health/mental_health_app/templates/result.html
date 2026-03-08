@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Result - Mental Health Screening{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <!-- Result Header -->
+    <div class="result-header text-center mb-5">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-clipboard-check text-primary me-2"></i>
+            Your Assessment Results
+        </h1>
+        <p class="lead text-muted">Comprehensive Mental Health Assessment</p>
+    </div>
+
+    <!-- Main Result Card -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8">
+            <div class="result-card result-card-{{ assessment.severity|lower|replace(' ', '-') }}">
+                <div class="result-score text-center">
+                    <div class="score-circle score-{{ assessment.severity|lower|replace(' ', '-') }}">
+                        <span class="score-number">{{ assessment.total_score }}</span>
+                        <span class="score-max">/30</span>
+                    </div>
+                </div>
+                
+                <div class="result-severity text-center">
+                    <h2 class="severity-title severity-{{ assessment.severity|lower|replace(' ', '-') }}">
+                        <i class="fas fa-{% if assessment.severity == 'Minimal' %}smile{% elif assessment.severity == 'Mild' %}meh{% elif assessment.severity == 'Moderate' %}frown{% elif assessment.severity == 'Moderately Severe' %}frown-open{% else %}sad-tear{% endif %} me-2"></i>
+                        {{ assessment.severity }} Symptoms
+                    </h2>
+                </div>
+
+                <div class="result-description text-center">
+                    <p class="lead">{{ assessment.recommendations }}</p>
+                </div>
+
+                <!-- Score Breakdown -->
+                <div class="score-breakdown mt-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-list-ol me-2"></i>Score Breakdown
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="breakdown-list">
+                                <li class="{% if assessment.q1_interest > 2 %}high{% elif assessment.q1_interest > 0 %}medium{% endif %}">
+                                    <span>Little interest or pleasure</span>
+                                    <span class="score">{{ assessment.q1_interest }}</span>
+                                </li>
+                                <li class="{% if assessment.q2_feeling > 2 %}high{% elif assessment.q2_feeling > 0 %}medium{% endif %}">
+                                    <span>Feeling down, depressed, or hopeless</span>
+                                    <span class="score">{{ assessment.q2_feeling }}</span>
+                                </li>
+                                <li class="{% if assessment.q3_sleep > 2 %}high{% elif assessment.q3_sleep > 0 %}medium{% endif %}">
+                                    <span>Trouble sleeping</span>
+                                    <span class="score">{{ assessment.q3_sleep }}</span>
+                                </li>
+                                <li class="{% if assessment.q4_tired > 2 %}high{% elif assessment.q4_tired > 0 %}medium{% endif %}">
+                                    <span>Feeling tired</span>
+                                    <span class="score">{{ assessment.q4_tired }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="breakdown-list">
+                                <li class="{% if assessment.q5_appetite > 2 %}high{% elif assessment.q5_appetite > 0 %}medium{% endif %}">
+                                    <span>Poor appetite or overeating</span>
+                                    <span class="score">{{ assessment.q5_appetite }}</span>
+                                </li>
+                                <li class="{% if assessment.q6_self > 2 %}high{% elif assessment.q6_self > 0 %}medium{% endif %}">
+                                    <span>Feeling bad about yourself</span>
+                                    <span class="score">{{ assessment.q6_self }}</span>
+                                </li>
+                                <li class="{% if assessment.q7_concentrate > 2 %}high{% elif assessment.q7_concentrate > 0 %}medium{% endif %}">
+                                    <span>Trouble concentrating</span>
+                                    <span class="score">{{ assessment.q7_concentrate }}</span>
+                                </li>
+                                <li class="{% if assessment.q8_movement > 2 %}high{% elif assessment.q8_movement > 0 %}medium{% endif %}">
+                                    <span>Moving/speaking slowly or restlessness</span>
+                                    <span class="score">{{ assessment.q8_movement }}</span>
+                                </li>
+                                <li class="{% if assessment.q9_suicide > 0 %}high{% endif %}">
+                                    <span>Thoughts of self-harm</span>
+                                    <span class="score">{{ assessment.q9_suicide }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Severity Guide -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2 text-info"></i>Understanding Your Score
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="severity-guide">
+                        <div class="severity-item">
+                            <span class="severity-badge severity-minimal">0-4</span>
+                            <span>Minimal depression - Monitor your symptoms</span>
+                        </div>
+                        <div class="severity-item">
+                            <span class="severity-badge severity-mild">5-9</span>
+                            <span>Mild depression - Self-help strategies, watchfulness</span>
+                        </div>
+                        <div class="severity-item">
+                            <span class="severity-badge severity-moderate">10-14</span>
+                            <span>Moderate depression - Treatment plan may be recommended</span>
+                        </div>
+                        <div class="severity-item">
+                            <span class="severity-badge severity-moderately-severe">15-19</span>
+                            <span>Moderately severe depression - Active treatment recommended</span>
+                        </div>
+                        <div class="severity-item">
+                            <span class="severity-badge severity-severe">20-30</span>
+                            <span>Severe depression - Immediate treatment needed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="text-center mb-5">
+        <a href="{{ url_for('routes.assessment') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-redo me-2"></i>Take Another Assessment
+        </a>
+        <a href="{{ url_for('routes.user_dashboard') }}" class="btn btn-outline-secondary btn-lg ms-2">
+            <i class="fas fa-home me-2"></i>Go to Dashboard
+        </a>
+        <a href="{{ url_for('routes.history') }}" class="btn btn-outline-info btn-lg ms-2">
+            <i class="fas fa-history me-2"></i>View History
+        </a>
+    </div>
+
+    <!-- Crisis Resources -->
+    <div class="alert alert-danger">
+        <h5><i class="fas fa-exclamation-circle me-2"></i>Need Immediate Help?</h5>
+        <p class="mb-2">If you are in crisis or having thoughts of self-harm, please reach out for help:</p>
+        <div class="row">
+            <div class="col-md-4">
+                <i class="fas fa-phone me-2"></i><strong>National Suicide Prevention Lifeline:</strong> 988
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-phone me-2"></i><strong>Crisis Text Line:</strong> Text HOME to 741741
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-ambulance me-2"></i><strong>Emergency Services:</strong> 911
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

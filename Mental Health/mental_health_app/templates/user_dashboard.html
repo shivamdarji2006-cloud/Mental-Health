@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Mental Health Assessment{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Welcome Section -->
+    <div class="welcome-section mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold">
+                    <i class="fas fa-hand-sparkles text-primary me-2"></i>
+                    Welcome, {{ current_user.username }}!
+                </h1>
+                <p class="lead text-muted">Track your mental wellness journey</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ url_for('routes.assessment') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-clipboard-check me-2"></i>Take Assessment
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card stat-card-primary">
+                <div class="stat-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">{{ total_assessments }}</h3>
+                    <p class="stat-label">Total Assessments</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-card-success">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    {% if latest_assessment %}
+                    <h3 class="stat-number">{{ latest_assessment.created_at.strftime('%b %d') }}</h3>
+                    <p class="stat-label">Last Assessment</p>
+                    {% else %}
+                    <h3 class="stat-number">-</h3>
+                    <p class="stat-label">No assessments yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-card-info">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-content">
+                    {% if latest_assessment %}
+                    <h3 class="stat-number">{{ latest_assessment.total_score }}</h3>
+                    <p class="stat-label">Latest Score ({{ latest_assessment.severity }})</p>
+                    {% else %}
+                    <h3 class="stat-number">-</h3>
+                    <p class="stat-label">No data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Chart Section -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-area me-2 text-primary"></i>Your Progress
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="progressChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('routes.assessment') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-clipboard-check me-2"></i>New Assessment
+                        </a>
+                        <a href="{{ url_for('routes.history') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-history me-2"></i>View History
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Latest Status -->
+            {% if latest_assessment %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heart me-2 text-danger"></i>Current Status
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="severity-badge severity-{{ latest_assessment.severity|lower|replace(' ', '-') }}">
+                        <i class="fas fa-{% if latest_assessment.severity == 'Minimal' %}smile{% elif latest_assessment.severity == 'Mild' %}meh{% elif latest_assessment.severity == 'Moderate' %}frown{% elif latest_assessment.severity == 'Moderately Severe' %}frown-open{% else %}sad-tear{% endif %} fa-3x mb-3"></i>
+                        <h4>{{ latest_assessment.severity }}</h4>
+                        <p class="mb-0">Score: {{ latest_assessment.total_score }}/30</p>
+                    </div>
+                    <a href="{{ url_for('routes.result', assessment_id=latest_assessment.id) }}" class="btn btn-sm btn-link">
+                        View Details <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Assessments -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="fas fa-history me-2 text-info"></i>Recent Assessments
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if recent_assessments %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Score</th>
+                            <th>Severity</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assessment in recent_assessments %}
+                        <tr>
+                            <td>{{ assessment.created_at.strftime('%B %d, %Y - %I:%M %p') }}</td>
+                            <td>
+                                <span class="badge bg-{% if assessment.total_score <= 4 %}success{% elif assessment.total_score <= 9 %}info{% elif assessment.total_score <= 14 %}warning{% elif assessment.total_score <= 19 %}orange{% else %}danger{% endif %}">
+                                    {{ assessment.total_score }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="severity-tag severity-{{ assessment.severity|lower|replace(' ', '-') }}">
+                                    {{ assessment.severity }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('routes.result', assessment_id=assessment.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+                <h5>No assessments yet</h5>
+                <p class="text-muted">Take your first mental health assessment to get started.</p>
+                <a href="{{ url_for('routes.assessment') }}" class="btn btn-primary">
+                    <i class="fas fa-clipboard-check me-2"></i>Take Assessment
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load chart data
+    async function loadChartData() {
+        try {
+            const response = await fetch('{{ url_for("routes.chart_data") }}');
+            const data = await response.json();
+            
+            if (data.length > 0) {
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.map(d => d.date),
+                        datasets: [{
+                            label: 'PHQ-9 Score',
+                            data: data.map(d => d.score),
+                            borderColor: '#4e73df',
+                            backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 27,
+                                title: {
+                                    display: true,
+                                    text: 'Score'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error loading chart data:', error);
+        }
+    }
+    
+    loadChartData();
+</script>
+{% endblock %}
